@@ -13,17 +13,17 @@ class TranslateTest extends DatabaseTestCase
     /**
      * @inheritdoc
      */
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
         Yii::$app->language = Yii::$app->sourceLanguage;
-        Yii::$container->set('lav45\translate\TranslatedBehavior', []);
+        Yii::$container->set('nedarta\translate\TranslatedBehavior', []);
     }
 
     public function testFindPosts()
     {
-        Yii::$container->set('lav45\translate\TranslatedBehavior', [
+        Yii::$container->set('nedarta\translate\TranslatedBehavior', [
             'language' => 'ru'
         ]);
 
@@ -35,7 +35,9 @@ class TranslateTest extends DatabaseTestCase
             ->all();
 
         foreach ($posts as $key => $post) {
-            $posts[$key] = $post->toArray();
+            $post = $post->toArray();
+            unset($post['updated_at']);
+            $posts[$key] = $post;
         }
 
         $data = [
@@ -83,9 +85,8 @@ class TranslateTest extends DatabaseTestCase
 
         $this->assertTrue($model->save(false));
 
-        $dataSet = $this->getConnection()->createDataSet(['post', 'post_lang']);
-        $expectedDataSet = $this->createFlatXMLDataSet(__DIR__ . '/data/testCreatePost.xml');
-        $this->assertDataSetsEqual($expectedDataSet, $dataSet);
+        $dataSet = $this->getTableData(['post', 'post_lang']);
+        $this->assertDataSetsEqual(__DIR__ . '/data/testCreatePost.xml', $dataSet);
     }
 
     public function testDeletePost()
@@ -94,9 +95,8 @@ class TranslateTest extends DatabaseTestCase
         $model = Post::findOne(1);
         $model->delete();
 
-        $dataSet = $this->getConnection()->createDataSet(['post', 'post_lang']);
-        $expectedDataSet = $this->createFlatXMLDataSet(__DIR__ . '/data/testDeletePost.xml');
-        $this->assertDataSetsEqual($expectedDataSet, $dataSet);
+        $dataSet = $this->getTableData(['post', 'post_lang']);
+        $this->assertDataSetsEqual(__DIR__ . '/data/testDeletePost.xml', $dataSet);
     }
 
     public function testEditPost()
@@ -107,9 +107,8 @@ class TranslateTest extends DatabaseTestCase
 
         $this->assertTrue($model->save(false));
 
-        $dataSet = $this->getConnection()->createDataSet(['post_lang']);
-        $expectedDataSet = $this->createFlatXMLDataSet(__DIR__ . '/data/testEditPost.xml');
-        $this->assertDataSetsEqual($expectedDataSet, $dataSet);
+        $dataSet = $this->getTableData(['post_lang']);
+        $this->assertDataSetsEqual(__DIR__ . '/data/testEditPost.xml', $dataSet);
     }
 
     public function testEditTranslate()
@@ -123,9 +122,8 @@ class TranslateTest extends DatabaseTestCase
 
         $this->assertTrue($model->save(false));
 
-        $dataSet = $this->getConnection()->createDataSet(['post_lang']);
-        $expectedDataSet = $this->createFlatXMLDataSet(__DIR__ . '/data/testEditTranslate.xml');
-        $this->assertDataSetsEqual($expectedDataSet, $dataSet);
+        $dataSet = $this->getTableData(['post_lang']);
+        $this->assertDataSetsEqual(__DIR__ . '/data/testEditTranslate.xml', $dataSet);
     }
 
     public function testAddTranslate()
@@ -343,7 +341,7 @@ class TranslateTest extends DatabaseTestCase
 
     public function testCustomPrimaryLanguage()
     {
-        Yii::$container->set('lav45\translate\TranslatedBehavior', [
+        Yii::$container->set('nedarta\translate\TranslatedBehavior', [
             'primaryLanguage' => function($locale) {
                 return strtolower($locale);
             }

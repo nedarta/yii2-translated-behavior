@@ -1,12 +1,12 @@
 <?php
 /**
- * @link https://github.com/LAV45/yii2-translated-behavior
- * @copyright Copyright (c) 2015 LAV45!
+ * @link https://github.com/nedarta/yii2-translated-behavior
+ * @copyright Copyright (c) 2015 nedarta!
  * @author Alexey Loban <lav451@gmail.com>
  * @license http://opensource.org/licenses/BSD-3-Clause
  */
 
-namespace lav45\translate;
+namespace nedarta\translate;
 
 use yii\base\InvalidConfigException;
 use yii\db\ActiveRecord;
@@ -14,20 +14,18 @@ use yii\helpers\ArrayHelper;
 
 /**
  * Class TranslatedBehavior
- * @package lav45\translate\TranslatedBehavior
+ * @package nedarta\translate\TranslatedBehavior
  *
  * ================ Example use ================
  * public function behaviors()
  * {
  *     return [
  *         [
- *             'class' => TranslatedBehavior::className(),
+ *             'class' => TranslatedBehavior::class,
  *             'translateRelation' => 'postLangs',
- *             'translateAttributes' => [
- *                 'titleLang' => 'title',
- *                 'description',
- *             ]
- *         ]
+ *             'translateAttributes' => ['titleLang', 'description'],
+ *             'updateOwnerAttributes' => ['updated_at'],
+ *         ],
  *     ];
  * }
  *
@@ -41,16 +39,22 @@ class TranslatedBehavior extends BaseTranslatedBehavior
     /**
      * @var string the translations relation name
      */
-    public $translateRelation;
+    public string $translateRelation;
     /**
      * @var string the translations model language attribute name
      */
-    public $languageAttribute = 'lang_id';
+    public string $languageAttribute = 'lang_id';
+    /**
+     * @var array list of owner attributes to be changed when translation is changed.
+     * This is useful to trigger TimestampBehavior on the owner model.
+     * For example: ['updated_at']
+     */
+    public array $updateOwnerAttributes = [];
 
     /**
      * @inheritdoc
      */
-    public function events()
+    public function events(): array
     {
         return [
             ActiveRecord::EVENT_BEFORE_DELETE => 'eventBeforeDelete',
@@ -59,12 +63,12 @@ class TranslatedBehavior extends BaseTranslatedBehavior
         ];
     }
 
-    public function eventAfterSave()
+    public function eventAfterSave(): void
     {
         $this->owner->link($this->translateRelation, $this->getTranslation());
     }
 
-    public function eventBeforeDelete()
+    public function eventBeforeDelete(): void
     {
         $this->owner->unlinkAll($this->translateRelation, true);
     }
@@ -74,13 +78,24 @@ class TranslatedBehavior extends BaseTranslatedBehavior
      * @param string|null $language
      * @return ActiveRecord
      */
-    public function getTranslation($language = null)
+    public function getTranslation(?string $language = null): ActiveRecord
     {
         $language = $language ?: $this->getLanguage();
 
         $translations = $this->getTranslateRelations();
         if (isset($translations[$language])) {
-            return $translations[$language];
+            $translation = $translations[$language];
+            if (is_array($translation)) {
+                $class = $this->getRelation()->modelClass;
+                /** @var ActiveRecord $model */
+                $model = new $class();
+                $model->setAttributes($translation, false);
+                $model->setIsNewRecord(false);
+                $translations[$language] = $model;
+                $this->setTranslateRelations($translations);
+                return $model;
+            }
+            return $translation;
         }
 
         $sourceLanguage = $this->getSourceLanguage();
@@ -97,7 +112,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
     /**
      * @return ActiveRecord[]
      */
-    protected function getTranslateRelations()
+    protected function getTranslateRelations(): array
     {
         if ($this->owner->isRelationPopulated($this->translateRelation)) {
             $translations = ArrayHelper::index($this->owner->__get($this->translateRelation), $this->languageAttribute);
@@ -105,13 +120,13 @@ class TranslatedBehavior extends BaseTranslatedBehavior
         } else {
             $this->setTranslateRelations($this->owner['currentTranslate']);
         }
-        return $this->owner->__get($this->translateRelation);
+        return (array)$this->owner->__get($this->translateRelation);
     }
 
     /**
      * @param ActiveRecord[] $models
      */
-    protected function setTranslateRelations($models)
+    protected function setTranslateRelations(array $models): void
     {
         $this->owner->populateRelation($this->translateRelation, $models);
     }
@@ -121,7 +136,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
      * @param array $attributes
      * @return ActiveRecord
      */
-    protected function createTranslation($language, $attributes = [])
+    protected function createTranslation(string $language, array $attributes = []): ActiveRecord
     {
         $class = $this->getRelation()->modelClass;
         /** @var ActiveRecord $model */
@@ -134,7 +149,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
     /**
      * @return \yii\db\ActiveQuery
      */
-    protected function getRelation()
+    protected function getRelation(): \yii\db\ActiveQuery
     {
         /** @var \yii\db\ActiveQuery $relation */
         $relation = $this->owner->getRelation($this->translateRelation);
@@ -147,7 +162,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
     /**
      * @inheritdoc
      */
-    public function canGetProperty($name, $checkVars = true)
+    public function canGetProperty($name, $checkVars = true): bool
     {
         return $this->isAttribute($name) ||
             parent::canGetProperty($name, $checkVars) ||
@@ -157,7 +172,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
     /**
      * @inheritdoc
      */
-    public function canSetProperty($name, $checkVars = true)
+    public function canSetProperty($name, $checkVars = true): bool
     {
         return $this->isAttribute($name) ||
             parent::canSetProperty($name, $checkVars) ||
@@ -167,7 +182,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
     /**
      * @inheritdoc
      */
-    public function __get($name)
+    public function __get($name): mixed
     {
         $getter = 'get' . $name;
         if (method_exists($this, $getter)) {
@@ -180,14 +195,31 @@ class TranslatedBehavior extends BaseTranslatedBehavior
     /**
      * @inheritdoc
      */
-    public function __set($name, $value)
+    public function __set($name, $value): void
     {
         $setter = 'set' . $name;
         if (method_exists($this, $setter)) {
             $this->$setter($value);
         } else {
             $name = $this->getTranslateAttributeName($name) ?: $name;
-            $this->getTranslation()[$name] = $value;
+            $translation = $this->getTranslation();
+            if ($translation->hasAttribute($name)) {
+                $oldValue = $translation->getAttribute($name);
+                $translation->setAttribute($name, $value);
+
+                if ($this->owner->getIsNewRecord() === false &&
+                    $translation->getIsNewRecord() === false &&
+                    (string)$oldValue !== (string)$value
+                ) {
+                    foreach ($this->updateOwnerAttributes as $attribute) {
+                        if ($this->owner->hasAttribute($attribute)) {
+                            $this->owner->markAttributeDirty($attribute);
+                        }
+                    }
+                }
+            } else {
+                $translation->$name = $value;
+            }
         }
     }
 
@@ -199,7 +231,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
      * @param string $name the method name
      * @return boolean whether the method is defined
      */
-    public function hasMethod($name)
+    public function hasMethod($name): bool
     {
         return parent::hasMethod($name) ||
             (is_object($this->getTranslation()) && $this->getTranslation()->hasMethod($name));
@@ -214,7 +246,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
      * @param array $params method parameters
      * @return mixed the method return value
      */
-    public function __call($name, $params)
+    public function __call($name, $params): mixed
     {
         return call_user_func_array([$this->getTranslation(), $name], $params);
     }
@@ -222,7 +254,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
     /**
      * @return bool
      */
-    public function isTranslated()
+    public function isTranslated(): bool
     {
         return $this->isSourceLanguage() === false && $this->getTranslation()->getIsNewRecord() === false;
     }
@@ -231,7 +263,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
      * This read only relations designed for method $this->hasTranslate()
      * @return \yii\db\ActiveQuery
      */
-    public function getHasTranslate()
+    public function getHasTranslate(): \yii\db\ActiveQuery
     {
         $relations = $this->getRelation();
         $select = array_keys($relations->link);
@@ -246,16 +278,18 @@ class TranslatedBehavior extends BaseTranslatedBehavior
     /**
      * @return \yii\db\ActiveQuery
      */
-    public function getCurrentTranslate()
+    public function getCurrentTranslate(): \yii\db\ActiveQuery
     {
         $langList = [$this->getLanguage(), $this->getSourceLanguage()];
-        $langList = array_keys(array_flip($langList));
-        /** @var ActiveRecord $class */
-        $class = $this->getRelation()->modelClass;
+        $langList = array_unique($langList);
+
+        $query = $this->getRelation();
+        $class = $query->modelClass;
         $table = $class::tableName();
 
-        return $this->getRelation()
+        return $query
             ->onCondition([$table . '.' . $this->languageAttribute => $langList])
-            ->indexBy($this->languageAttribute);
+            ->indexBy($this->languageAttribute)
+            ->asArray();
     }
 }

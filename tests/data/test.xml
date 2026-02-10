@@ -14,6 +14,7 @@
     <status_lang status_id="1" lang_id="en" title="Active" />
     <status_lang status_id="1" lang_id="ru" title="Активен" />
     <status_lang status_id="2" lang_id="en" title="Disabled" />
-    <status_lang status_id="2" lang_id="ru" title="Заблокирован" />
+    <lang id="en" locale="en" name="EN" status="10" />
+    <lang id="ru" locale="ru" name="RU" status="10" />
 
 </dataset>

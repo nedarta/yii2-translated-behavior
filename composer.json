@@ -1,5 +1,5 @@
 {
-    "name": "lav45/yii2-translated-behavior",
+    "name": "nedarta/yii2-translated-behavior",
     "description": "This extension allows you to quickly and simple enough to add translations for any ActiveRecord models.",
     "keywords": [
         "yii2",
@@ -23,21 +23,30 @@
         }
     ],
     "require": {
+        "php": "^8.0",
         "yiisoft/yii2": "^2.0"
     },
     "require-dev": {
         "roave/security-advisories": "dev-master",
-        "phpunit/phpunit": "4 - 5",
-        "phpunit/dbunit": "*"
+        "phpunit/phpunit": "^9.5"
+    },
+    "scripts": {
+        "test": "phpunit"
     },
     "autoload": {
         "psr-4": {
-            "lav45\\translate\\": "src"
+            "nedarta\\translate\\": "src"
         }
     },
     "extra": {
+        "bootstrap": "nedarta\\translate\\Bootstrap",
         "branch-alias": {
             "dev-master": "1.4.x-dev"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "yiisoft/yii2-composer": true
         }
     }
 }

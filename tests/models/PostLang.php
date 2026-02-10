@@ -27,6 +27,11 @@ class PostLang extends ActiveRecord
         return 'OK';
     }
 
+    public function getPost()
+    {
+        return $this->hasOne(Post::class, ['id' => 'post_id']);
+    }
+
     public function getModelData()
     {
         return $this->_model_data;

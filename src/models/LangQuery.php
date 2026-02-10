@@ -6,7 +6,7 @@
  * @license http://opensource.org/licenses/BSD-3-Clause
  */
 
-namespace lav45\translate\models;
+namespace nedarta\translate\models;
 
 use yii\db\ActiveQuery;
 
@@ -17,7 +17,7 @@ use yii\db\ActiveQuery;
  */
 class LangQuery extends ActiveQuery
 {
-    public function active()
+    public function active(): self
     {
         return $this->andWhere(['status' => Lang::STATUS_ACTIVE]);
     }

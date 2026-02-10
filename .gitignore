@@ -22,5 +22,9 @@ composer.phar
 phpunit.phar
 # local phpunit config
 /phpunit.xml
+.phpunit.result.cache
 
 /composer.lock
+
+# logs
+*.log

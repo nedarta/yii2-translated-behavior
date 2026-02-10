@@ -1,19 +1,19 @@
 <?php
 /**
- * @link https://github.com/LAV45/yii2-translated-behavior
- * @copyright Copyright (c) 2015 LAV45!
+ * @link https://github.com/nedarta/yii2-translated-behavior
+ * @copyright Copyright (c) 2015 nedarta!
  * @author Alexey Loban <lav451@gmail.com>
  * @license http://opensource.org/licenses/BSD-3-Clause
  */
 
-namespace lav45\translate\web;
+namespace nedarta\translate\web;
 
 use Yii;
-use lav45\translate\LocaleHelperTrait;
+use nedarta\translate\LocaleHelperTrait;
 
 /**
  * Class LanguageUrlTrait
- * @package lav45\translate\web
+ * @package nedarta\translate\web
  *
  * @property string $language
  */
@@ -25,15 +25,15 @@ trait LanguageUrlTrait
      */
     public $languageParam = '_lang';
     /**
-     * @var string set this language if exist in url params. If not set, it will use the value of
+     * @var string|null set this language if exist in url params. If not set, it will use the value of
      * [[\yii\base\Application::language]].
      */
-    private $_language;
+    private ?string $_language = null;
 
     /**
      * @return string
      */
-    public function getLanguage()
+    public function getLanguage(): string
     {
         if ($this->_language === null) {
             $this->setLanguage(Yii::$app->language);
@@ -44,7 +44,7 @@ trait LanguageUrlTrait
     /**
      * @param string $locale
      */
-    public function setLanguage($locale)
+    public function setLanguage(string $locale): void
     {
         $this->_language = $this->getPrimaryLanguage($locale);
     }
@@ -53,7 +53,7 @@ trait LanguageUrlTrait
      * @param array|string $params
      * @return mixed
      */
-    public function checkLanguageParams($params)
+    public function checkLanguageParams(mixed $params): mixed
     {
         if (is_array($params) && empty($params[$this->languageParam])) {
             $params[$this->languageParam] = $this->getLanguage();

@@ -1,12 +1,12 @@
 <?php
 /**
- * @link https://github.com/LAV45/yii2-translated-behavior
- * @copyright Copyright (c) 2015 LAV45!
+ * @link https://github.com/nedarta/yii2-translated-behavior
+ * @copyright Copyright (c) 2015 nedarta!
  * @author Alexey Loban <lav451@gmail.com>
  * @license http://opensource.org/licenses/BSD-3-Clause
  */
 
-namespace lav45\translate\models;
+namespace nedarta\translate\models;
 
 use yii\di\Instance;
 use yii\caching\CacheInterface;
@@ -14,7 +14,7 @@ use yii\caching\TagDependency;
 
 /**
  * Class LangCache
- * @package lav45\translate\models
+ * @package nedarta\translate\models
  */
 class LangCache extends Lang
 {
@@ -28,17 +28,17 @@ class LangCache extends Lang
     public $cache = 'cache';
 
     /**
-     * @return \yii\caching\CacheInterface
+     * @return CacheInterface
      */
-    public function getCache()
+    public function getCache(): CacheInterface
     {
-        return Instance::ensure($this->cache, 'yii\caching\CacheInterface');
+        return Instance::ensure($this->cache, CacheInterface::class);
     }
 
     /**
      * @inheritdoc
      */
-    public function afterDelete()
+    public function afterDelete(): void
     {
         parent::afterDelete();
         $this->invalidateCache();
@@ -49,7 +49,7 @@ class LangCache extends Lang
      * @param bool $insert
      * @param array $changedAttributes
      */
-    public function afterSave($insert, $changedAttributes)
+    public function afterSave($insert, $changedAttributes): void
     {
         parent::afterSave($insert, $changedAttributes);
         if (!empty($changedAttributes)) {
@@ -60,7 +60,7 @@ class LangCache extends Lang
     /**
      * Invalidate cache for all cached lists
      */
-    public function invalidateCache()
+    public function invalidateCache(): void
     {
         TagDependency::invalidate($this->getCache(), static::$cacheKey);
     }
@@ -68,7 +68,7 @@ class LangCache extends Lang
     /**
      * @return TagDependency
      */
-    public static function getDependency()
+    public static function getDependency(): TagDependency
     {
         return new TagDependency(['tags' => static::$cacheKey]);
     }
@@ -77,7 +77,7 @@ class LangCache extends Lang
      * @param bool $active default false
      * @return array
      */
-    public static function getList($active = false)
+    public static function getList(bool $active = false): array
     {
         return static::getDb()->cache(function() use ($active) {
             return parent::getList($active);
@@ -88,7 +88,7 @@ class LangCache extends Lang
      * @param bool $active default true
      * @return array
      */
-    public static function getLocaleList($active = true)
+    public static function getLocaleList(bool $active = true): array
     {
         return static::getDb()->cache(function() use ($active) {
             return parent::getLocaleList($active);

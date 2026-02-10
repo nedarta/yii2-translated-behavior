@@ -1,19 +1,19 @@
 <?php
 /**
- * @link https://github.com/LAV45/yii2-translated-behavior
- * @copyright Copyright (c) 2015 LAV45!
+ * @link https://github.com/nedarta/yii2-translated-behavior
+ * @copyright Copyright (c) 2015 nedarta!
  * @author Alexey Loban <lav451@gmail.com>
  * @license http://opensource.org/licenses/BSD-3-Clause
  */
 
-namespace lav45\translate;
+namespace nedarta\translate;
 
 use Yii;
 use yii\base\Behavior;
 
 /**
  * Class BaseTranslatedBehavior
- * @package lav45\translate
+ * @package nedarta\translate
  *
  * @property array $translateAttributes
  * @property string $language
@@ -23,24 +23,24 @@ class BaseTranslatedBehavior extends Behavior
 {
     use LocaleHelperTrait;
     /**
-     * @var string the current translate language. If not set, it will use the value of
+     * @var string|null the current translate language. If not set, it will use the value of
      * [[\yii\base\Application::language]].
      */
-    private $language;
+    private ?string $language = null;
     /**
-     * @var string the language that the original messages are in. If not set, it will use the value of
+     * @var string|null the language that the original messages are in. If not set, it will use the value of
      * [[\yii\base\Application::sourceLanguage]].
      */
-    private $sourceLanguage;
+    private ?string $sourceLanguage = null;
     /**
      * @var array
      */
-    private $attributes = [];
+    private array $attributes = [];
 
     /**
      * @return string
      */
-    public function getLanguage()
+    public function getLanguage(): string
     {
         if (empty($this->language)) {
             $this->setLanguage(Yii::$app->language);
@@ -51,7 +51,7 @@ class BaseTranslatedBehavior extends Behavior
     /**
      * @param string $locale
      */
-    public function setLanguage($locale)
+    public function setLanguage(string $locale): void
     {
         $this->language = $this->getPrimaryLanguage($locale);
     }
@@ -59,7 +59,7 @@ class BaseTranslatedBehavior extends Behavior
     /**
      * @return string
      */
-    public function getSourceLanguage()
+    public function getSourceLanguage(): string
     {
         if (empty($this->sourceLanguage)) {
             $this->setSourceLanguage(Yii::$app->sourceLanguage);
@@ -70,7 +70,7 @@ class BaseTranslatedBehavior extends Behavior
     /**
      * @param string $locale
      */
-    public function setSourceLanguage($locale)
+    public function setSourceLanguage(string $locale): void
     {
         $this->sourceLanguage = $this->getPrimaryLanguage($locale);
     }
@@ -78,7 +78,7 @@ class BaseTranslatedBehavior extends Behavior
     /**
      * @return array
      */
-    public function getTranslateAttributes()
+    public function getTranslateAttributes(): array
     {
         return $this->attributes;
     }
@@ -86,10 +86,10 @@ class BaseTranslatedBehavior extends Behavior
     /**
      * @param array $attributes the list of translateAttributes to be translated
      */
-    public function setTranslateAttributes(array $attributes)
+    public function setTranslateAttributes(array $attributes): void
     {
         $this->attributes = [];
-        foreach ((array) $attributes as $key => $value) {
+        foreach ($attributes as $key => $value) {
             $key = is_int($key) ? $value : $key;
             $this->attributes[$key] = $value;
         }
@@ -99,16 +99,16 @@ class BaseTranslatedBehavior extends Behavior
      * @param string $name
      * @return bool
      */
-    protected function isAttribute($name)
+    protected function isAttribute(string $name): bool
     {
         return isset($this->attributes[$name]);
     }
 
     /**
      * @param string $name
-     * @return string
+     * @return string|null
      */
-    public function getTranslateAttributeName($name)
+    public function getTranslateAttributeName(string $name): ?string
     {
         return $this->isAttribute($name) ? $this->attributes[$name] : null;
     }
@@ -116,7 +116,7 @@ class BaseTranslatedBehavior extends Behavior
     /**
      * @return bool
      */
-    public function isSourceLanguage()
+    public function isSourceLanguage(): bool
     {
         return $this->getLanguage() === $this->getSourceLanguage();
     }

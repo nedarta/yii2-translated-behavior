@@ -1,7 +1,7 @@
 <?php
 
 use yii\db\Migration;
-use lav45\translate\LocaleHelperTrait;
+use nedarta\translate\LocaleHelperTrait;
 
 class m151220_112320_lang extends Migration
 {

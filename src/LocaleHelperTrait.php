@@ -6,25 +6,25 @@
  * @license http://opensource.org/licenses/BSD-3-Clause
  */
 
-namespace lav45\translate;
+namespace nedarta\translate;
 
 use Locale;
 
 trait LocaleHelperTrait
 {
     /**
-     * @var \Closure
+     * @var \Closure|null
      */
-    public $primaryLanguage;
+    public ?\Closure $primaryLanguage = null;
 
     /**
      * @param string $locale `en-EN`, `ru-RU`
      * @return string en or ru
      */
-    public function getPrimaryLanguage($locale)
+    public function getPrimaryLanguage(string $locale): string
     {
-        if ($this->primaryLanguage !== null && is_callable($this->primaryLanguage)) {
-            return call_user_func($this->primaryLanguage, $locale);
+        if ($this->primaryLanguage !== null) {
+            return ($this->primaryLanguage)($locale);
         }
         return extension_loaded('intl') ?
             Locale::getPrimaryLanguage($locale) : substr($locale, 0, 2);

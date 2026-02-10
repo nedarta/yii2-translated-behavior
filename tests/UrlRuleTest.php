@@ -4,7 +4,7 @@ namespace tests;
 
 use Yii;
 use yii\web\Application;
-use lav45\translate\models\Lang;
+use nedarta\translate\models\Lang;
 use PHPUnit\Framework\TestCase;
 
 class UrlRuleTest extends TestCase
@@ -23,12 +23,12 @@ class UrlRuleTest extends TestCase
                     'enablePrettyUrl' => true,
                     'rules' => [
                         [
-                            'class' => 'lav45\translate\web\UrlRule',
+                            'class' => 'nedarta\translate\web\UrlRule',
                             'pattern' => '<_lang:' . Lang::PATTERN . '>',
                             'route' => 'page/index',
                         ],
                         [
-                            'class' => 'lav45\translate\web\UrlRule',
+                            'class' => 'nedarta\translate\web\UrlRule',
                             'pattern' => '<_lang:' . Lang::PATTERN . '>/<name:[\w\-]+>',
                             'route' => 'page/view',
                             'suffix' => '.html',

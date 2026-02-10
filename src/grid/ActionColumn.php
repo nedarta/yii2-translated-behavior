@@ -1,19 +1,19 @@
 <?php
 /**
- * @link https://github.com/LAV45/yii2-translated-behavior
- * @copyright Copyright (c) 2015 LAV45!
+ * @link https://github.com/nedarta/yii2-translated-behavior
+ * @copyright Copyright (c) 2015 nedarta!
  * @author Alexey Loban <lav451@gmail.com>
  * @license http://opensource.org/licenses/BSD-3-Clause
  */
 
-namespace lav45\translate\grid;
+namespace nedarta\translate\grid;
 
 use yii\helpers\Html;
 use yii\helpers\Url;
 
 /**
  * Class ActionColumn
- * @package lav45\translate\grid
+ * @package nedarta\translate\grid
  */
 class ActionColumn extends \yii\grid\ActionColumn
 {
@@ -41,14 +41,14 @@ class ActionColumn extends \yii\grid\ActionColumn
     /**
      * @inheritdoc
      */
-    protected function initDefaultButtons()
+    protected function initDefaultButtons(): void
     {
         foreach ($this->languages as $lang_id => $lang) {
             $name = "update-{$lang_id}";
             $this->template .= ' {' . $name . '}';
             if (!isset($this->buttons[$name])) {
                 $this->buttons[$name] = function($_url, $model, $key) use ($lang, $lang_id) {
-                    /** @var \lav45\translate\TranslatedTrait $model */
+                    /** @var \nedarta\translate\TranslatedTrait $model */
                     $params = is_array($key) ? $key : ['id' => (string) $key];
                     $params[$this->languageAttribute] = $lang_id;
                     $params[0] = $this->controller ? $this->controller . '/update' : 'update';

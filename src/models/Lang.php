@@ -1,17 +1,17 @@
 <?php
 /**
- * @link https://github.com/LAV45/yii2-translated-behavior
- * @copyright Copyright (c) 2015 LAV45!
+ * @link https://github.com/nedarta/yii2-translated-behavior
+ * @copyright Copyright (c) 2015 nedarta!
  * @author Alexey Loban <lav451@gmail.com>
  * @license http://opensource.org/licenses/BSD-3-Clause
  */
 
-namespace lav45\translate\models;
+namespace nedarta\translate\models;
 
 use Yii;
 use yii\db\ActiveRecord;
 use yii\helpers\ArrayHelper;
-use lav45\translate\LocaleHelperTrait;
+use nedarta\translate\LocaleHelperTrait;
 
 /**
  * This is the model class for table "lang".
@@ -37,7 +37,7 @@ class Lang extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public static function tableName()
+    public static function tableName(): string
     {
         return '{{%lang}}';
     }
@@ -45,7 +45,7 @@ class Lang extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['id'], 'trim'],
@@ -78,7 +78,7 @@ class Lang extends ActiveRecord
     /**
      * @inheritdoc
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => Yii::t('app', 'ID'),
@@ -88,7 +88,7 @@ class Lang extends ActiveRecord
         ];
     }
 
-    public function isSourceLanguage()
+    public function isSourceLanguage(): bool
     {
         return $this->getOldAttribute('id') == $this->getPrimaryLanguage(Yii::$app->sourceLanguage);
     }
@@ -96,7 +96,7 @@ class Lang extends ActiveRecord
     /**
      * @return string[]
      */
-    public function getStatusList()
+    public function getStatusList(): array
     {
         return [
             static::STATUS_ACTIVE => Yii::t('app', 'Active'),
@@ -105,9 +105,9 @@ class Lang extends ActiveRecord
     }
 
     /**
-     * @return string
+     * @return string|null
      */
-    public function getStatusName()
+    public function getStatusName(): ?string
     {
         return ArrayHelper::getValue($this->getStatusList(), $this->status);
     }
@@ -116,7 +116,7 @@ class Lang extends ActiveRecord
      * @param bool $active default false so it is most often used in backend
      * @return array
      */
-    public static function getList($active = false)
+    public static function getList(bool $active = false): array
     {
         $query = static::find()
             ->select(['name', 'id'])
@@ -134,7 +134,7 @@ class Lang extends ActiveRecord
      * @param bool $active default true so it is most often used in frontend
      * @return array
      */
-    public static function getLocaleList($active = true)
+    public static function getLocaleList(bool $active = true): array
     {
         $query = static::find()
             ->select(['locale', 'id'])
@@ -151,8 +151,8 @@ class Lang extends ActiveRecord
      * @inheritdoc
      * @return LangQuery the active query used by this AR class.
      */
-    public static function find()
+    public static function find(): LangQuery
     {
-        return new LangQuery(get_called_class());
+        return new LangQuery(static::class);
     }
 }

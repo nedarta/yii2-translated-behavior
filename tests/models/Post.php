@@ -2,9 +2,10 @@
 
 namespace tests\models;
 
+use Yii;
 use yii\db\ActiveRecord;
-use lav45\translate\TranslatedTrait;
-use lav45\translate\TranslatedBehavior;
+use nedarta\translate\TranslatedBehavior;
+use nedarta\translate\TranslatedTrait;
 
 /**
  * Class Post
@@ -89,7 +90,7 @@ class Post extends ActiveRecord
      */
     public function getPostLangs()
     {
-        return $this->hasMany(PostLang::className(), ['post_id' => 'id']);
+        return $this->hasMany(PostLang::class, ['post_id' => 'id']);
     }
 
     /**
@@ -97,6 +98,6 @@ class Post extends ActiveRecord
      */
     public function getStatus()
     {
-        return $this->hasOne(Status::className(), ['id' => 'status_id']);
+        return $this->hasOne(Status::class, ['id' => 'status_id']);
     }
 }

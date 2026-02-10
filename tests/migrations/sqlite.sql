@@ -5,7 +5,8 @@
 DROP TABLE IF EXISTS "post";
 CREATE TABLE "post" (
   "id" INTEGER NOT NULL PRIMARY KEY,
-  "status_id" INTEGER NOT NULL
+  "status_id" INTEGER NOT NULL,
+  "updated_at" INTEGER
 );
 
 DROP TABLE IF EXISTS "post_lang";
@@ -28,4 +29,11 @@ CREATE TABLE "status_lang" (
   "lang_id" VARCHAR (5) NOT NULL,
   "title" VARCHAR (128) NOT NULL,
   PRIMARY KEY ("status_id", "lang_id")
+);
+DROP TABLE IF EXISTS "lang";
+CREATE TABLE "lang" (
+  "id" VARCHAR (2) NOT NULL PRIMARY KEY,
+  "locale" VARCHAR (8) NOT NULL,
+  "name" VARCHAR (32) NOT NULL,
+  "status" SMALLINT
 );

@@ -52,8 +52,8 @@ After you change the table schema, we now need to determine the ratio of our `Ac
 ### Post
 ```php
 use yii\db\ActiveRecord;
-use lav45\translate\TranslatedTrait;
-use lav45\translate\TranslatedBehavior;
+use nedarta\translate\TranslatedTrait;
+use nedarta\translate\TranslatedBehavior;
 
 /**
  * ...
@@ -81,13 +81,16 @@ class Post extends ActiveRecord
     {
         return [
             [
-                'class' => TranslatedBehavior::className(),
+                'class' => TranslatedBehavior::class,
                 'translateRelation' => 'postLangs', // Specify the name of the connection that will store transfers
 //                'languageAttribute' => 'lang_id' // post_lang field from the table that will store the target language
                 'translateAttributes' => [
                     'title',
                     'description',
-                ]
+                ],
+                // list of owner attributes to be changed when translation is changed.
+                // This is useful to trigger TimestampBehavior on the owner model.
+                'updateOwnerAttributes' => ['updated_at'],
             ]
         ];
     }
@@ -121,7 +124,7 @@ Apply with the console command:
 
 #### Lang ActiveRecord model cite completely
 
-[\lav45\translate\models\Lang](src/models/Lang.php)
+[\nedarta\translate\models\Lang](src/models/Lang.php)
 
 ## Using
 
@@ -129,7 +132,7 @@ Apply with the console command:
 
 backend/config/bootstrap.php
 ```php
-Yii::$container->set('lav45\translate\TranslatedBehavior', [
+Yii::$container->set('nedarta\translate\TranslatedBehavior', [
     'language' => isset($_GET['lang_id']) ? $_GET['lang_id'] : null
 ]);
 ```
@@ -171,7 +174,7 @@ backend/view/post/index.php
         'dataProvider' => $dataProvider,
         'columns' => [
             [
-                'class' => 'lav45\translate\grid\ActionColumn',
+                'class' => 'nedarta\translate\grid\ActionColumn',
                 'languages' => $langList,
             ],
             [
@@ -201,12 +204,12 @@ $this->title = 'Create Post ( ' . $model->language . ' )';
 
 frontend/config/main.php
 ```php
-use lav45\translate\models\Lang;
+use nedarta\translate\models\Lang;
 
 return [
     'components' => [
         'urlManager' => [
-            'class' => 'lav45\translate\web\UrlManager',
+            'class' => 'nedarta\translate\web\UrlManager',
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'rules' => [
@@ -235,7 +238,7 @@ namespace frontend\controllers;
 
 use yii\web\Controller;
 use common\models\Post;
-use lav45\translate\models\Lang;
+use nedarta\translate\web\LanguageNegotiator;
 
 class PostController extends Controller
 {
@@ -243,28 +246,28 @@ class PostController extends Controller
     {
         return [
             [
-              // ContentNegotiator will be determined from a URL or browser language settings and install it in
-              // Yii::$app->language, which uses the class TranslatedBehavior as language translation
-                'class' => 'yii\filters\ContentNegotiator',
-                'languages' => Lang::getLocaleList()
+                // LanguageNegotiator will be determined from a URL or browser language settings and install it in
+                // Yii::$app->language, which uses the class TranslatedBehavior as language translation
+                // It automatically uses locales from the Lang model.
+                'class' => LanguageNegotiator::class,
             ],
         ];
     }
+}
 ```
 
-or you can add for all controllers, for this you need to add in `frontend/config/bootstrap.php`
+### Automatic Bootstrap
+
+The extension can automatically register the `LanguageNegotiator` for all controllers. 
+This is handled by the `nedarta\translate\Bootstrap` class, which is registered in `composer.json`.
+
+If you are using a custom setup or need to manually register it, you can add it to your configuration:
 
 ```php
-\yii\base\Event::on('yii\base\Controller', 'beforeAction', function($event) {
-    /** @var yii\filters\ContentNegotiator $negotiator */
-    $negotiator = Yii::createObject([
-        'class' => 'yii\filters\ContentNegotiator',
-        'languages' => \common\models\Lang::getLocaleList(),
-    ]);
-    /** @var yii\base\ActionEvent $event */
-    $negotiator->attach($event->action);
-    $negotiator->negotiate();
-});
+'bootstrap' => [
+    // ...
+    'nedarta\translate\Bootstrap',
+],
 ```
 
 ## License

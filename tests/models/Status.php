@@ -3,7 +3,7 @@
 namespace tests\models;
 
 use yii\db\ActiveRecord;
-use lav45\translate\TranslatedBehavior;
+use nedarta\translate\TranslatedBehavior;
 
 /**
  * Class Status
@@ -32,7 +32,7 @@ class Status extends ActiveRecord
     {
         return [
             [
-                'class' => TranslatedBehavior::className(),
+                'class' => TranslatedBehavior::class,
                 'translateRelation' => 'statusLangs',
                 'translateAttributes' => [
                     'title',
@@ -46,6 +46,6 @@ class Status extends ActiveRecord
      */
     public function getStatusLangs()
     {
-        return $this->hasMany(StatusLang::className(), ['status_id' => 'id']);
+        return $this->hasMany(StatusLang::class, ['status_id' => 'id']);
     }
 }

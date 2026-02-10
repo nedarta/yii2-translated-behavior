@@ -4,7 +4,7 @@ namespace tests;
 
 use Yii;
 use yii\web\Application;
-use lav45\translate\models\Lang;
+use nedarta\translate\models\Lang;
 use PHPUnit\Framework\TestCase;
 
 class UrlManagerTest extends TestCase
@@ -16,7 +16,7 @@ class UrlManagerTest extends TestCase
             'basePath' => __DIR__,
             'components' => [
                 'urlManager' => [
-                    'class' => 'lav45\translate\web\UrlManager',
+                    'class' => 'nedarta\translate\web\UrlManager',
                     'baseUrl' => '',
                     'hostInfo' => 'http://site.com',
                     'scriptUrl' => '/index.php',
@@ -24,7 +24,7 @@ class UrlManagerTest extends TestCase
                     'enablePrettyUrl' => true,
                     'rules' => [
                         [
-                            'pattern' => '<_lang:' . Lang::PATTERN . '>',
+                            'pattern' => '<_lang:' . \nedarta\translate\models\Lang::PATTERN . '>',
                             'route' => 'page/index',
                         ],
                         [
