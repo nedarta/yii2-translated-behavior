@@ -7,13 +7,13 @@
         "behavior",
         "translated"
     ],
-    "homepage": "https://github.com/lav45/yii2-translated-behavior",
+    "homepage": "https://github.com/nedarta/yii2-translated-behavior",
     "type": "yii2-extension",
     "license": "BSD-3-Clause",
     "authors": [
         {
-            "name": "Alexey Loban",
-            "email": "lav451@gmail.com"
+            "name": "Edgars Karlsons",
+            "email": "edgars@nedarta.com"
         }
     ],
     "repositories": [
@@ -39,10 +39,7 @@
         }
     },
     "extra": {
-        "bootstrap": "nedarta\\translate\\Bootstrap",
-        "branch-alias": {
-            "dev-master": "1.4.x-dev"
-        }
+        "bootstrap": "nedarta\\translate\\Bootstrap"
     },
     "config": {
         "allow-plugins": {

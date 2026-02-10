@@ -13,6 +13,19 @@ The Translated Behavior is a Yii2 extension for ActiveRecord models, that will h
 
 You can see [DEMO](https://yii2-translated-behavior.lav45.com) 
 
+> [!NOTE]
+> This is a fork of the original work by **Alexey Loban ([lav45](https://github.com/lav45))**.
+> This version includes several modernizations and improvements for PHP 8.0+.
+
+## Changes and Improvements (nedarta version)
+
+- **PHP 8.0+ Modernization**: Added strict type hints for properties, parameters, and return types across the codebase.
+- **Namespace Rebranding**: Refactored to the `nedarta\translate` namespace.
+- **Automatic Language Negotiation**: Integrated a new `LanguageNegotiator` and `Bootstrap` class for automatic, model-driven I18N setup.
+- **Improved Lifecycle Management**: Fixed a critical bug where `updated_at` (and other owner timestamp attributes) were not updating when only translation fields were changed.
+- **Enhanced Attribute Access**: Added `getOldAttribute()` and `getOldAttributes()` support for translated fields within the `TranslatedTrait`.
+- **Modernized Test Suite**: Completely overhauled the test suite for compatibility with PHPUnit 9.5+, including a custom database helper set that replaces the discontinued `dbunit`.
+
 ## Installation
 
 The preferred way to install this extension through [composer](http://getcomposer.org/download/).
