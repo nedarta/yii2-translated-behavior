@@ -2,7 +2,7 @@
 
 All notable changes to `nedarta/yii2-translated-behavior` are documented in this file.
 
-## Unreleased
+## 1.4.1 - 2026-12-04
 
 ### Fixed
 
