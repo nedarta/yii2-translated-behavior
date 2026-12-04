@@ -1,0 +1,44 @@
+# CI for the translated-behavior package. The reusable jobs come from the versioned Nedarta
+# template repository. The suite runs on SQLite for the PHP matrix and against MySQL 5.7, which
+# is the database compatibility this package declares.
+include:
+  - project: nedarta/cms/gitlab-ci
+    ref: v1.0.0
+    file:
+      - /templates/workflow.yml
+      - /templates/php-package.yml
+      - /templates/mysql-test.yml
+
+stages:
+  - test
+
+variables:
+  PHP_EXTENSIONS: "pdo_sqlite"
+
+composer-validate:
+  extends: .composer-validate
+  variables:
+    PHP_VERSION: "8.4"
+
+phpunit:
+  extends: .php-test
+  parallel:
+    matrix:
+      - PHP_VERSION: ["8.2", "8.3", "8.4", "8.5"]
+
+phpstan:
+  extends: .phpstan
+  parallel:
+    matrix:
+      - PHP_VERSION: ["8.2", "8.3", "8.4", "8.5"]
+
+phpunit-mysql-5-7:
+  extends: .mysql-test
+  variables:
+    PHP_VERSION: "8.4"
+    PHP_EXTENSIONS: "pdo_mysql"
+    MYSQL_VERSION: "5.7"
+    MYSQL_DATABASE: "translated_behavior_test"
+    TRANSLATED_BEHAVIOR_DSN: "mysql:host=mysql;port=3306;dbname=translated_behavior_test;charset=utf8mb4"
+    TRANSLATED_BEHAVIOR_DB_USER: "root"
+    TRANSLATED_BEHAVIOR_DB_PASSWORD: "root"
