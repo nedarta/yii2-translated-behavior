@@ -14,6 +14,8 @@ use nedarta\translate\models\Lang;
 /**
  * Class LanguageNegotiator
  * @package nedarta\translate\web
+ *
+ * @extends ContentNegotiator<\yii\base\Component>
  */
 class LanguageNegotiator extends ContentNegotiator
 {

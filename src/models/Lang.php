@@ -10,7 +10,6 @@ namespace nedarta\translate\models;
 
 use Yii;
 use yii\db\ActiveRecord;
-use yii\helpers\ArrayHelper;
 use nedarta\translate\LocaleHelperTrait;
 
 /**
@@ -21,7 +20,7 @@ use nedarta\translate\LocaleHelperTrait;
  * @property string $name
  * @property integer $status
  *
- * @property array $statusList
+ * @property array<int, string> $statusList
  * @property string $statusName
  */
 class Lang extends ActiveRecord
@@ -109,12 +108,12 @@ class Lang extends ActiveRecord
      */
     public function getStatusName(): ?string
     {
-        return ArrayHelper::getValue($this->getStatusList(), $this->status);
+        return $this->getStatusList()[$this->status] ?? null;
     }
 
     /**
      * @param bool $active default false so it is most often used in backend
-     * @return array
+     * @return array<string, string>
      */
     public static function getList(bool $active = false): array
     {
@@ -132,7 +131,7 @@ class Lang extends ActiveRecord
 
     /**
      * @param bool $active default true so it is most often used in frontend
-     * @return array
+     * @return array<string, string>
      */
     public static function getLocaleList(bool $active = true): array
     {

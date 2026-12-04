@@ -23,7 +23,7 @@ class LangCache extends Lang
      */
     public static $cacheKey = 'LangCache::cacheKey';
     /**
-     * @var string|array|CacheInterface
+     * @var string|array<string, mixed>|CacheInterface
      */
     public $cache = 'cache';
 
@@ -47,7 +47,7 @@ class LangCache extends Lang
     /**
      * @inheritdoc
      * @param bool $insert
-     * @param array $changedAttributes
+     * @param array<string, mixed> $changedAttributes
      */
     public function afterSave($insert, $changedAttributes): void
     {
@@ -75,7 +75,7 @@ class LangCache extends Lang
 
     /**
      * @param bool $active default false
-     * @return array
+     * @return array<string, string>
      */
     public static function getList(bool $active = false): array
     {
@@ -86,7 +86,7 @@ class LangCache extends Lang
 
     /**
      * @param bool $active default true
-     * @return array
+     * @return array<string, string>
      */
     public static function getLocaleList(bool $active = true): array
     {

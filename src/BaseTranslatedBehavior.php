@@ -15,7 +15,9 @@ use yii\base\Behavior;
  * Class BaseTranslatedBehavior
  * @package nedarta\translate
  *
- * @property array $translateAttributes
+ * @extends Behavior<\yii\base\Component>
+ *
+ * @property array<string, string> $translateAttributes
  * @property string $language
  * @property string $sourceLanguage
  */
@@ -33,7 +35,7 @@ class BaseTranslatedBehavior extends Behavior
      */
     private ?string $sourceLanguage = null;
     /**
-     * @var array
+     * @var array<string, string> virtual attribute name => translation table column
      */
     private array $attributes = [];
 
@@ -76,7 +78,7 @@ class BaseTranslatedBehavior extends Behavior
     }
 
     /**
-     * @return array
+     * @return array<string, string>
      */
     public function getTranslateAttributes(): array
     {
@@ -84,7 +86,7 @@ class BaseTranslatedBehavior extends Behavior
     }
 
     /**
-     * @param array $attributes the list of translateAttributes to be translated
+     * @param array<int|string, string> $attributes the list of translateAttributes to be translated
      */
     public function setTranslateAttributes(array $attributes): void
     {

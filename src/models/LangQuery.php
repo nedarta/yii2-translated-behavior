@@ -14,6 +14,8 @@ use yii\db\ActiveQuery;
  * This is the ActiveQuery class for [[Lang]].
  *
  * @see Lang
+ *
+ * @extends \yii\db\ActiveQuery<\nedarta\translate\models\Lang>
  */
 class LangQuery extends ActiveQuery
 {

@@ -30,7 +30,7 @@ use yii\helpers\ArrayHelper;
  * }
  *
  * @property ActiveRecord[] $currentTranslate
- * @property array $hasTranslate
+ * @property array<string, mixed> $hasTranslate
  * @property ActiveRecord $translation
  * @property ActiveRecord $owner
  */
@@ -45,7 +45,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
      */
     public string $languageAttribute = 'lang_id';
     /**
-     * @var array list of owner attributes to be changed when translation is changed.
+     * @var string[] list of owner attributes to be changed when translation is changed.
      * This is useful to trigger TimestampBehavior on the owner model.
      * For example: ['updated_at']
      */
@@ -53,6 +53,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
 
     /**
      * @inheritdoc
+     * @return array<string, string>
      */
     public function events(): array
     {
@@ -66,6 +67,9 @@ class TranslatedBehavior extends BaseTranslatedBehavior
     public function eventAfterSave(): void
     {
         $this->owner->link($this->translateRelation, $this->getTranslation());
+        // link() appends to an already populated relation, which duplicates the translation next to
+        // its language key; re-index the relation so it stays keyed by language.
+        $this->setTranslateRelations($this->getTranslateRelations());
     }
 
     public function eventBeforeDelete(): void
@@ -110,7 +114,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
     }
 
     /**
-     * @return ActiveRecord[]
+     * @return array<string, ActiveRecord|array<string, mixed>>
      */
     protected function getTranslateRelations(): array
     {
@@ -124,7 +128,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
     }
 
     /**
-     * @param ActiveRecord[] $models
+     * @param array<string, ActiveRecord|array<string, mixed>> $models
      */
     protected function setTranslateRelations(array $models): void
     {
@@ -133,7 +137,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
 
     /**
      * @param string $language
-     * @param array $attributes
+     * @param array<string, mixed> $attributes
      * @return ActiveRecord
      */
     protected function createTranslation(string $language, array $attributes = []): ActiveRecord
@@ -147,11 +151,11 @@ class TranslatedBehavior extends BaseTranslatedBehavior
     }
 
     /**
-     * @return \yii\db\ActiveQuery
+     * @return \yii\db\ActiveQuery<ActiveRecord>
      */
     protected function getRelation(): \yii\db\ActiveQuery
     {
-        /** @var \yii\db\ActiveQuery $relation */
+        /** @var \yii\db\ActiveQuery<ActiveRecord> $relation */
         $relation = $this->owner->getRelation($this->translateRelation);
         if ($relation->multiple === false) {
             throw new InvalidConfigException("{$this->translateRelation} must have a one-to-many relationship ->hasMany()");
@@ -166,7 +170,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
     {
         return $this->isAttribute($name) ||
             parent::canGetProperty($name, $checkVars) ||
-            (is_object($this->getTranslation()) && $this->getTranslation()->canGetProperty($name, $checkVars));
+            $this->getTranslation()->canGetProperty($name, $checkVars);
     }
 
     /**
@@ -176,7 +180,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
     {
         return $this->isAttribute($name) ||
             parent::canSetProperty($name, $checkVars) ||
-            (is_object($this->getTranslation()) && $this->getTranslation()->canSetProperty($name, $checkVars));
+            $this->getTranslation()->canSetProperty($name, $checkVars);
     }
 
     /**
@@ -233,8 +237,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
      */
     public function hasMethod($name): bool
     {
-        return parent::hasMethod($name) ||
-            (is_object($this->getTranslation()) && $this->getTranslation()->hasMethod($name));
+        return parent::hasMethod($name) || $this->getTranslation()->hasMethod($name);
     }
 
     /**
@@ -243,7 +246,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
      * Do not call this method directly as it is a PHP magic method that
      * will be implicitly called when an unknown method is being invoked.
      * @param string $name the method name
-     * @param array $params method parameters
+     * @param array<int, mixed> $params method parameters
      * @return mixed the method return value
      */
     public function __call($name, $params): mixed
@@ -261,7 +264,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
 
     /**
      * This read only relations designed for method $this->hasTranslate()
-     * @return \yii\db\ActiveQuery
+     * @return \yii\db\ActiveQuery<array<string, mixed>>
      */
     public function getHasTranslate(): \yii\db\ActiveQuery
     {
@@ -276,7 +279,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
     }
 
     /**
-     * @return \yii\db\ActiveQuery
+     * @return \yii\db\ActiveQuery<array<string, mixed>>
      */
     public function getCurrentTranslate(): \yii\db\ActiveQuery
     {
@@ -284,6 +287,7 @@ class TranslatedBehavior extends BaseTranslatedBehavior
         $langList = array_unique($langList);
 
         $query = $this->getRelation();
+        /** @var class-string<ActiveRecord> $class */
         $class = $query->modelClass;
         $table = $class::tableName();
 

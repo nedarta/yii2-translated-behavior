@@ -18,6 +18,7 @@ class UrlManager extends \yii\web\UrlManager
 
     /**
      * @inheritdoc
+     * @param array<string, mixed>|string $params
      */
     public function createUrl($params): string
     {

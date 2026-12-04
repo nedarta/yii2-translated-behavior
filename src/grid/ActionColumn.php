@@ -21,7 +21,7 @@ class ActionColumn extends \yii\grid\ActionColumn
     public $header = 'Translate';
     /** @var string */
     public $template = '';
-    /** @var array */
+    /** @var array<string, string> */
     public $languages = [];
     /** @var string */
     public $languageAttribute = 'lang_id';
@@ -33,7 +33,7 @@ class ActionColumn extends \yii\grid\ActionColumn
     public $successTranslateButtonClass = 'btn-info';
     /** @var string */
     public $notTranslateButtonClass = 'btn-default';
-    /** @var array */
+    /** @var array<string, mixed> */
     public $buttonOptions = [
         'class' => 'btn btn-xs',
     ];
@@ -48,7 +48,7 @@ class ActionColumn extends \yii\grid\ActionColumn
             $this->template .= ' {' . $name . '}';
             if (!isset($this->buttons[$name])) {
                 $this->buttons[$name] = function($_url, $model, $key) use ($lang, $lang_id) {
-                    /** @var \nedarta\translate\TranslatedTrait $model */
+                    /** @var \yii\db\ActiveRecord $model */
                     $params = is_array($key) ? $key : ['id' => (string) $key];
                     $params[$this->languageAttribute] = $lang_id;
                     $params[0] = $this->controller ? $this->controller . '/update' : 'update';
@@ -62,7 +62,9 @@ class ActionColumn extends \yii\grid\ActionColumn
                         'data-pjax' => '0',
                     ], $this->buttonOptions);
 
-                    $color = $model->hasTranslate($lang_id) ?
+                    // The column is used with models that use TranslatedTrait; the trait provides
+                    // hasTranslate().
+                    $color = call_user_func([$model, 'hasTranslate'], $lang_id) ?
                         $this->successTranslateButtonClass :
                         $this->notTranslateButtonClass;
                     Html::addCssClass($options, $color);

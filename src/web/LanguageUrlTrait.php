@@ -50,8 +50,8 @@ trait LanguageUrlTrait
     }
 
     /**
-     * @param array|string $params
-     * @return mixed
+     * @param array<string, mixed>|string $params
+     * @return array<string, mixed>|string
      */
     public function checkLanguageParams(mixed $params): mixed
     {

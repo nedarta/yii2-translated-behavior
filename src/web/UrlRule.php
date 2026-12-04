@@ -18,6 +18,7 @@ class UrlRule extends \yii\web\UrlRule
 
     /**
      * @inheritdoc
+     * @param array<string, mixed> $params
      */
     public function createUrl($manager, $route, $params): bool|string
     {

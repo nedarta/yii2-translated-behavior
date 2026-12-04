@@ -30,7 +30,7 @@ class Bootstrap implements BootstrapInterface
             $negotiator = Yii::createObject([
                 'class' => LanguageNegotiator::class,
             ]);
-            /** @var \yii\base\ActionEvent $event */
+            /** @var \yii\base\ActionEvent<\yii\base\Action<\yii\base\Controller<\yii\base\Module>>> $event */
             $negotiator->attach($event->action);
             $negotiator->negotiate();
         });
