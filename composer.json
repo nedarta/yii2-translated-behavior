@@ -46,6 +46,9 @@
         "allow-plugins": {
             "yiisoft/yii2-composer": true
         },
+        "platform": {
+            "php": "8.2.0"
+        },
         "sort-packages": true
     }
 }

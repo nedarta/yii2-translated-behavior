@@ -24,7 +24,5 @@ phpunit.phar
 /phpunit.xml
 .phpunit.result.cache
 
-/composer.lock
-
 # logs
 *.log
