@@ -2,6 +2,14 @@
 
 All notable changes to `nedarta/yii2-translated-behavior` are documented in this file.
 
+## Unreleased
+
+### Fixed
+
+- `TranslatedTrait::isAttributeChanged()` no longer passes `null` to the translation model when the
+  checked attribute is not translated. PHP 8.5 deprecates `null` array offsets and the previous
+  delegation triggered that deprecation for ordinary owner attributes.
+
 ## 1.4.0 - 2026-12-04
 
 The first stable release of the `nedarta` fork. It continues the 1.4 API line of the upstream

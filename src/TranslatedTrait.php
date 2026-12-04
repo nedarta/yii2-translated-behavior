@@ -46,6 +46,9 @@ trait TranslatedTrait
             return true;
         }
         $attributeName = $this->getTranslateAttributeName($name);
+        if ($attributeName === null) {
+            return false;
+        }
         return $this->getTranslation()->isAttributeChanged($attributeName, $identical);
     }
 
