@@ -17,12 +17,26 @@ abstract class DatabaseTestCase extends TestCase
     protected function clearDatabase()
     {
         $db = Yii::$app->getDb();
-        $db->createCommand('PRAGMA foreign_keys = OFF')->execute();
+        $this->setForeignKeyChecks(false);
         $tables = ['post', 'post_lang', 'status', 'status_lang', 'lang'];
         foreach ($tables as $table) {
             $db->createCommand()->delete($table)->execute();
         }
-        $db->createCommand('PRAGMA foreign_keys = ON')->execute();
+        $this->setForeignKeyChecks(true);
+    }
+
+    /**
+     * Disables/enables foreign key checks on the database engines the tests support.
+     */
+    protected function setForeignKeyChecks(bool $enabled): void
+    {
+        $db = Yii::$app->getDb();
+
+        if ($db->driverName === 'mysql') {
+            $db->createCommand('SET FOREIGN_KEY_CHECKS = ' . ($enabled ? '1' : '0'))->execute();
+        } elseif ($db->driverName === 'sqlite') {
+            $db->createCommand('PRAGMA foreign_keys = ' . ($enabled ? 'ON' : 'OFF'))->execute();
+        }
     }
 
     public function getDataSet()
@@ -33,12 +47,14 @@ abstract class DatabaseTestCase extends TestCase
     public static function setUpBeforeClass(): void
     {
         try {
-            Yii::$app->getDb()->open();
-            $lines = explode(';', file_get_contents(__DIR__ . '/migrations/sqlite.sql'));
+            $db = Yii::$app->getDb();
+            $db->open();
+            $schema = __DIR__ . '/migrations/' . ($db->driverName === 'mysql' ? 'mysql.sql' : 'sqlite.sql');
+            $lines = explode(';', file_get_contents($schema));
 
             foreach ($lines as $line) {
                 if (trim($line) !== '') {
-                    Yii::$app->getDb()->pdo->exec($line);
+                    $db->pdo->exec($line);
                 }
             }
         } catch (\Exception $e) {
@@ -51,8 +67,8 @@ abstract class DatabaseTestCase extends TestCase
     {
         $db = Yii::$app->getDb();
         $xml = simplexml_load_file($file);
-        
-        $db->createCommand('PRAGMA foreign_keys = OFF')->execute();
+
+        $this->setForeignKeyChecks(false);
 
         foreach ($xml as $tableName => $row) {
             $attributes = [];
@@ -62,7 +78,7 @@ abstract class DatabaseTestCase extends TestCase
             $db->createCommand()->insert($tableName, $attributes)->execute();
         }
 
-        $db->createCommand('PRAGMA foreign_keys = ON')->execute();
+        $this->setForeignKeyChecks(true);
     }
 
     protected function assertDataSetsEqual($expectedFile, $actualData)
