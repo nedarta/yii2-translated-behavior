@@ -1,21 +1,18 @@
 yii2-translated-behavior
 ===================
 
-[![Latest Stable Version](https://poser.pugx.org/lav45/yii2-translated-behavior/v/stable)](https://packagist.org/packages/lav45/yii2-translated-behavior)
-[![License](https://poser.pugx.org/lav45/yii2-translated-behavior/license)](https://packagist.org/packages/lav45/yii2-translated-behavior)
-[![Total Downloads](https://poser.pugx.org/lav45/yii2-translated-behavior/downloads)](https://packagist.org/packages/lav45/yii2-translated-behavior)
-[![Build Status](https://travis-ci.org/lav45/yii2-translated-behavior.svg?branch=master)](https://travis-ci.org/lav45/yii2-translated-behavior)
-[![Test Coverage](https://codeclimate.com/github/LAV45/yii2-translated-behavior/badges/coverage.svg)](https://codeclimate.com/github/LAV45/yii2-translated-behavior/coverage)
-[![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/lav45/yii2-translated-behavior/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/lav45/yii2-translated-behavior/)
-[![Code Climate](https://codeclimate.com/github/LAV45/yii2-translated-behavior/badges/gpa.svg)](https://codeclimate.com/github/LAV45/yii2-translated-behavior)
-
 The Translated Behavior is a Yii2 extension for ActiveRecord models, that will help you add the possibility of transferring any entity.
-
-You can see [DEMO](https://yii2-translated-behavior.lav45.com) 
 
 > [!NOTE]
 > This is a fork of the original work by **Alexey Loban ([lav45](https://github.com/lav45))**.
 > This version includes several modernizations and improvements for PHP 8.0+.
+
+## Requirements
+
+- PHP 8.0 or newer.
+- Yii 2.0.53 or newer.
+- `ext-intl` is optional: without it the primary language is taken from the first two characters
+  of the locale.
 
 ## Changes and Improvements (nedarta version)
 
@@ -24,22 +21,20 @@ You can see [DEMO](https://yii2-translated-behavior.lav45.com)
 - **Automatic Language Negotiation**: Integrated a new `LanguageNegotiator` and `Bootstrap` class for automatic, model-driven I18N setup.
 - **Improved Lifecycle Management**: Fixed a critical bug where `updated_at` (and other owner timestamp attributes) were not updating when only translation fields were changed.
 - **Enhanced Attribute Access**: Added `getOldAttribute()` and `getOldAttributes()` support for translated fields within the `TranslatedTrait`.
-- **Modernized Test Suite**: Completely overhauled the test suite for compatibility with PHPUnit 9.5+, including a custom database helper set that replaces the discontinued `dbunit`.
+- **Modernized Test Suite**: Completely overhauled the test suite for compatibility with PHPUnit 9.5+, including a custom database helper set that replaces the discontinued `dbunit`. The suite runs on SQLite and MySQL.
 
 ## Installation
 
 The preferred way to install this extension through [composer](http://getcomposer.org/download/).
 
-You can set the console
-
 ```
-$ composer require "lav45/yii2-translated-behavior:1.4.*"
+$ composer require "nedarta/yii2-translated-behavior:^1.4"
 ```
 
 or add
 
 ```
-"lav45/yii2-translated-behavior": "1.4.*"
+"nedarta/yii2-translated-behavior": "^1.4"
 ```
 
 in ```require``` section in `composer.json` file.
@@ -132,7 +127,7 @@ class Post extends ActiveRecord
 
 Apply with the console command:
 ```
-~$ yii migrate/up --migrationPath=vendor/lav45/yii2-translated-behavior/migrate
+~$ yii migrate/up --migrationPath=vendor/nedarta/yii2-translated-behavior/migrate
 ```
 
 #### Lang ActiveRecord model cite completely
@@ -282,6 +277,26 @@ If you are using a custom setup or need to manually register it, you can add it 
     'nedarta\translate\Bootstrap',
 ],
 ```
+
+## Tests
+
+The test suite uses an in-memory SQLite database by default:
+
+```
+$ composer test
+$ composer phpstan
+```
+
+To run the same suite against MySQL, create an empty database and pass its DSN:
+
+```
+$ TRANSLATED_BEHAVIOR_DSN="mysql:host=127.0.0.1;dbname=translated_behavior_test;charset=utf8mb4" \
+  TRANSLATED_BEHAVIOR_DB_USER=root \
+  TRANSLATED_BEHAVIOR_DB_PASSWORD=secret \
+  composer test
+```
+
+The schema is recreated for every test class, so the database can be dedicated to the test run.
 
 ## License
 

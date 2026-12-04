@@ -24,14 +24,15 @@
     ],
     "require": {
         "php": "^8.0",
-        "yiisoft/yii2": "^2.0"
+        "yiisoft/yii2": "^2.0.53"
     },
     "require-dev": {
-        "roave/security-advisories": "dev-master",
+        "phpstan/phpstan": "^2.2",
         "phpunit/phpunit": "^9.5"
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit",
+        "phpstan": "phpstan analyse"
     },
     "autoload": {
         "psr-4": {
@@ -44,6 +45,7 @@
     "config": {
         "allow-plugins": {
             "yiisoft/yii2-composer": true
-        }
+        },
+        "sort-packages": true
     }
 }
